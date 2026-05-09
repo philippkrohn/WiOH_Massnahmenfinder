@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maßnahmen-Assistent — Wioh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --teal:        #36A3AE;
+    --teal-dark:   #267983;
+    --teal-light:  #79C2CA;
+    --teal-soft:   #EAF4F5;
+    --teal-faint:  #F6FBFB;
+
+    --text-dark:   #3D3833;
+    --text-med:    #6B655D;
+    --text-soft:   #9B948A;
+
+    --cream:       #FBF7EF;
+    --cream-2:     #F6F1E7;
+    --warm-accent: #EFE2CF;
+    --warm-accent-soft: #F5EBDB;
+    --divider:     #E5DDD0;
+
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans:  "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    --shadow-soft: 0 1px 2px rgba(61, 56, 51, 0.04), 0 8px 24px rgba(61, 56, 51, 0.06);
+    --shadow-card: 0 1px 3px rgba(61, 56, 51, 0.06), 0 12px 36px rgba(61, 56, 51, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--cream);
+    color: var(--text-dark);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Header ─── */
+  header.site {
+    border-bottom: 1px solid var(--divider);
+    padding: 22px 32px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: var(--cream);
+  }
+
+  header.site .wordmark {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-dark);
+  }
+
+  header.site .wordmark em {
+    font-style: italic;
+    color: var(--teal-dark);
+  }
+
+  header.site .tool-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+
+  /* ─── Main area ─── */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 56px 32px 64px;
+  }
+
+  /* ─── Progress ─── */
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    min-height: 14px;
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  .progress-dot {
+    width: 28px;
+    height: 2px;
+    background: var(--divider);
+    transition: background 300ms ease;
+  }
+
+  .progress-dot.done   { background: var(--teal-light); }
+  .progress-dot.active { background: var(--teal-dark); }
+
+  .progress-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+
+  /* ─── Step shell ─── */
+  .step {
+    animation: fadeIn 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--teal-dark);
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  h1.headline,
+  h2.headline {
+    font-family: var(--serif);
+    font-weight: 500;
+    color: var(--text-dark);
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+  }
+
+  h1.headline {
+    font-size: clamp(34px, 4.6vw, 46px);
+    margin-bottom: 22px;
+  }
+
+  h2.headline {
+    font-size: clamp(28px, 3.8vw, 38px);
+    margin-bottom: 18px;
+  }
+
+  .subhead {
+    font-size: 18px;
+    color: var(--text-med);
+    line-height: 1.55;
+    max-width: 58ch;
+  }
+
+  /* ─── Framework note (Vermittlungsvorrang) ─── */
+  .framework-note {
+    margin-top: 36px;
+    padding: 22px 26px;
+    background: var(--teal-faint);
+    border-left: 2px solid var(--teal);
+    font-size: 15px;
+    color: var(--text-med);
+    line-height: 1.55;
+  }
+
+  .framework-note strong {
+    color: var(--teal-dark);
+    font-weight: 600;
+  }
+
+  /* ─── Options (answer cards) ─── */
+  .options {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .option {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    padding: 22px 26px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    color: var(--text-dark);
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: var(--teal-light);
+    background: var(--teal-faint);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .option:active,
+  .option.selecting {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+  }
+
+  .option .marker {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--teal-dark);
+    line-height: 1.4;
+    flex-shrink: 0;
+    min-width: 22px;
+  }
+
+  .option .body { flex: 1; }
+
+  .option .title {
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .option .desc {
+    font-size: 14.5px;
+    color: var(--text-med);
+    line-height: 1.5;
+  }
+
+  /* ─── Buttons ─── */
+  .btn {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 15px;
+    padding: 14px 28px;
+    border: none;
+    cursor: pointer;
+    transition: all 200ms ease;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-primary {
+    background: var(--teal-dark);
+    color: var(--cream);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-dark);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--teal-dark);
+    border: 1px solid var(--teal-light);
+    padding: 13px 27px;
+  }
+
+  .btn-secondary:hover {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+  }
+
+  .btn-text {
+    background: none;
+    color: var(--text-soft);
+    border: none;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: color 180ms ease;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-text:hover { color: var(--teal-dark); }
+
+  .actions {
+    margin-top: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  /* ─── Result page ─── */
+  .result-profile {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.55;
+    color: var(--text-med);
+    border-left: 2px solid var(--teal-light);
+    padding-left: 22px;
+    margin: 28px 0 48px;
+    max-width: 60ch;
+  }
+
+  .result-profile strong {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+
+  .recommendation {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    padding: 40px 44px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .recommendation.primary {
+    border-top: 3px solid var(--teal);
+  }
+
+  .recommendation.secondary {
+    background: var(--cream-2);
+    border-top: 1px solid var(--teal-light);
+  }
+
+  .recommendation .ribbon {
+    position: absolute;
+    top: 18px;
+    right: 28px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+
+  .recommendation .recommendation-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--teal-dark);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .recommendation .measure-name {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.4vw, 36px);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+    letter-spacing: -0.005em;
+  }
+
+  .recommendation .measure-subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--text-med);
+    margin-bottom: 22px;
+  }
+
+  .measure-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .measure-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .measure-meta span::before {
+    content: "·";
+    color: var(--teal-light);
+    font-weight: 700;
+  }
+
+  .measure-meta span:first-child::before { content: ""; }
+
+  .measure-section {
+    margin-bottom: 22px;
+  }
+
+  .measure-section .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--text-soft);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .measure-section .content {
+    font-size: 15.5px;
+    color: var(--text-dark);
+    line-height: 1.6;
+  }
+
+  .measure-section ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .measure-section ul li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 15.5px;
+    color: var(--text-dark);
+    line-height: 1.55;
+    margin-bottom: 4px;
+  }
+
+  .measure-section ul li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--teal-light);
+    font-weight: 600;
+  }
+
+  .vermittlungsvorrang-tag {
+    margin-top: 28px;
+    padding: 16px 20px;
+    background: var(--teal-faint);
+    border-left: 2px solid var(--teal);
+    font-size: 14px;
+    color: var(--text-med);
+    line-height: 1.55;
+  }
+
+  .vermittlungsvorrang-tag strong { color: var(--teal-dark); font-weight: 600; }
+
+  /* Note above secondary recommendation */
+  .recommendation-note {
+    margin: 30px 0 16px;
+    padding: 16px 22px;
+    background: var(--warm-accent-soft);
+    border-left: 2px solid var(--warm-accent);
+    font-size: 14.5px;
+    color: var(--text-med);
+    line-height: 1.55;
+  }
+
+  .recommendation-note strong { color: var(--text-dark); font-weight: 600; }
+
+  /* No-fit / direct contact */
+  .no-fit {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    padding: 40px 44px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .no-fit h3 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+  }
+
+  .no-fit p {
+    font-size: 16px;
+    color: var(--text-med);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    max-width: 60ch;
+  }
+
+  /* ─── Disclaimer + actions ─── */
+  .disclaimer {
+    margin-top: 36px;
+    padding: 22px 0;
+    border-top: 1px solid var(--divider);
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+
+  .disclaimer strong { color: var(--text-med); font-weight: 500; }
+
+  .result-actions {
+    margin-top: 32px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* ─── Footer ─── */
+  footer.site {
+    border-top: 1px solid var(--divider);
+    padding: 22px 32px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    letter-spacing: 0.01em;
+  }
+
+  footer.site .dot {
+    color: var(--teal-light);
+    margin: 0 8px;
+  }
+
+  /* ─── Comparison view ─── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .compare-grid .recommendation {
+    padding: 32px 30px;
+  }
+
+  .compare-grid .measure-name {
+    font-size: 24px;
+  }
+
+  .compare-grid .measure-subtitle {
+    font-size: 16px;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 720px) {
+    main { padding: 36px 22px 48px; }
+    header.site { padding: 18px 22px; }
+    .recommendation, .no-fit { padding: 28px 24px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .progress { margin-bottom: 38px; }
+    .options { margin-top: 30px; }
+    .actions { flex-direction: column-reverse; align-items: stretch; }
+    .actions .btn-primary { width: 100%; justify-content: center; }
+    .result-profile { font-size: 19px; padding-left: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wordmark">Wioh<em>.</em></div>
+  <div class="tool-label">Maßnahmen-Assistent</div>
+</header>
+
+<main>
+  <div id="wizard"></div>
+</main>
+
+<footer class="site">
+  Datenschutz nach Art. 25 DSGVO <span class="dot">·</span> Keine Datenübermittlung — alle Eingaben verbleiben in Ihrem Browser <span class="dot">·</span> AZAV-zertifizierter Träger
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════════════════ */
+
+const state = {
+  step: 'intro',
+  history: ['intro'],
+  answers: {
+    rechtskreis: null,   // 'sgb2' | 'sgb3'
+    profillage:  null,   // 'stabilisierung' | 'aktivierung' | 'markt'
+    alDauer:     null,   // 'lang' | 'kurz'
+    restanspruch:null,   // 'kurz' | 'mittel' | 'lang'
+    ziel:        null    // 'heranfuehrung' | 'aktivierung' | 'vermittlung'
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════════
+   MASSNAHMEN
+   ════════════════════════════════════════════════════════════════════════ */
+
+const measures = {
+  A: {
+    code: 'A',
+    name: 'Neuer Halt',
+    subtitle: 'Stabilisierungs- und Heranführungs-Coaching',
+    nummer: '922/0421/2025',
+    rechtsgrundlage: '§ 45 Abs. 1 S. 1 Nr. 1 und 2 SGB III',
+    dauer: '16 Wochen · 20 UE/Woche',
+    format: 'Überwiegend Einzelcoaching',
+    zielgruppe: 'Leistungsberechtigte der Grundsicherung (SGB II), bei denen nach Einschätzung der vermittelnden Fachkraft eine zeitnahe Vermittlung in Arbeit nicht möglich ist und vorrangig die Wiederherstellung der Vermittlungsfähigkeit zu fördern ist (§ 3a SGB II i. V. m. § 16 SGB II / § 45 SGB III). Profillage Stabilisierung oder Unterstützung; Arbeitslosigkeit über 12 Monate.',
+    inhalte: [
+      'Aufbau einer tragfähigen Tagesstruktur',
+      'Stärkung der Selbstwirksamkeit und Motivation',
+      'Klärung gesundheitlicher und sozialer Themen unter Einbindung relevanter Netzwerkpartner',
+      'Schrittweise Heranführung an den Arbeitsmarkt'
+    ],
+    ziel: 'Wiederherstellung der Vermittlungsfähigkeit; Übergang in eine vermittlungsorientierte Anschlussmaßnahme oder erste Erprobung im 1. Arbeitsmarkt.',
+    vermittlungsvorrang: 'Empfehlung kompatibel mit Vermittlungsvorrang nach § 3a SGB II — die Maßnahme zielt auf die Wiederherstellung der Vermittlungsfähigkeit als Voraussetzung der Arbeitsaufnahme.'
+  },
+  B: {
+    code: 'B',
+    name: 'Neue Wege',
+    subtitle: 'Aktivierungs- und Vermittlungscoaching',
+    nummer: '922/0422/2025',
+    rechtsgrundlage: '§ 45 Abs. 1 S. 1 Nr. 1, 2 und 3 SGB III',
+    dauer: '12 Wochen · 25 UE/Woche',
+    format: 'Mischung aus Einzelcoaching und Gruppe',
+    zielgruppe: 'Leistungsberechtigte der Grundsicherung (SGB II) mit Profillage Aktivierung, Förderung oder Entwicklung, einer Arbeitslosigkeitsdauer von bis zu 12 Monaten und konkreten, bearbeitbaren Vermittlungshemmnissen.',
+    inhalte: [
+      'Profiling und systematische Markterkundung',
+      'Bewerbungsstrategie und individuelles Bewerbungstraining',
+      'Selbstpräsentation und Stärkung der Außenwirkung',
+      'Gezielte Arbeitgeberansprache und Begleitung von Vorstellungsgesprächen'
+    ],
+    ziel: 'Vermittlung in den 1. Arbeitsmarkt oder Übergang in eine berufliche Qualifizierung.',
+    vermittlungsvorrang: 'Vermittlungsorientiertes Coaching im Sinne des § 3a SGB II — die Maßnahme arbeitet aktiv auf eine Arbeitsaufnahme hin.'
+  },
+  C: {
+    code: 'C',
+    name: 'Direkter Anschluss',
+    subtitle: 'Intensiv-Vermittlungscoaching für Kurzläufer',
+    nummer: '922/0423/2025',
+    rechtsgrundlage: '§ 45 Abs. 1 S. 1 Nr. 1 und 3 SGB III',
+    dauer: '8 Wochen · 30 UE/Woche',
+    format: 'Nahezu ausschließlich 1:1-Coaching',
+    zielgruppe: 'Bezieherinnen und Bezieher von Arbeitslosengeld (SGB III) mit einer Restanspruchsdauer von höchstens 6 Monaten, grundsätzlich vermittlungsfähig, mit erkennbarer Marktnähe.',
+    inhalte: [
+      'Bewerbungs-Sprint mit hoher zeitlicher Verdichtung',
+      'Erschließung des verdeckten Stellenmarktes',
+      'Direktansprache von Arbeitgebern',
+      'Verhandlungsvorbereitung bis zum Vertragsabschluss'
+    ],
+    ziel: 'Vermittlung in sozialversicherungspflichtige Beschäftigung vor Ende des ALG-I-Bezugs zur Vermeidung des Übergangs in die Grundsicherung.'
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════════
+   RECOMMENDATION LOGIC
+   ════════════════════════════════════════════════════════════════════════ */
+
+function recommend(a) {
+  /* SGB III branch */
+  if (a.rechtskreis === 'sgb3') {
+    if (a.restanspruch === 'kurz') {
+      return {
+        kind: 'single',
+        primary: 'C',
+        confidence: a.ziel === 'vermittlung' ? 'high' : 'medium',
+        note: a.ziel === 'vermittlung'
+          ? null
+          : 'Maßnahme C ist explizit auf das Ziel „Vermittlung" zugeschnitten. Ihre angegebene Zielsetzung weicht davon ab — bitte fachlich prüfen, ob die Zielausrichtung der Maßnahme zur Bedarfslage passt.'
+      };
+    }
+    if (a.restanspruch === 'mittel') {
+      return {
+        kind: 'single',
+        primary: 'C',
+        confidence: 'medium',
+        note: 'Maßnahme C ist auf Restanspruchsdauern bis 6 Monate zugeschnitten. Bei 7–12 Monaten Restanspruch prüfen Sie bitte, ob die hohe zeitliche Verdichtung des Coachings dem konkreten Bedarf entspricht.'
+      };
+    }
+    /* lang */
+    return {
+      kind: 'no-fit',
+      reason: 'Bei einer Restanspruchsdauer von über 12 Monaten ist keine der drei Maßnahmen die primäre Zielgruppe. Maßnahme C ist auf Kurzläufer mit hohem Vermittlungsdruck zugeschnitten.'
+    };
+  }
+
+  /* SGB II branch */
+  if (a.profillage === 'markt') {
+    return {
+      kind: 'no-fit',
+      reason: 'Bei Marktprofil greift der Vermittlungsvorrang nach § 3a SGB II vorrangig — eine direkte Vermittlung in Arbeit ist primär zu prüfen. Coachingseitige Unterstützung kommt in dieser Profillage nur in begründeten Einzelfällen in Betracht.'
+    };
+  }
+
+  if (a.profillage === 'stabilisierung') {
+    if (a.alDauer === 'lang') {
+      return {
+        kind: 'single',
+        primary: 'A',
+        confidence: a.ziel === 'heranfuehrung' ? 'high' : 'medium',
+        note: a.ziel === 'heranfuehrung'
+          ? null
+          : 'Ihr angegebenes Ziel ist auf Aktivierung oder Vermittlung ausgerichtet. Maßnahme A bereitet darauf vor; ist die Vermittlungsfähigkeit bereits weitgehend gegeben, kommt anschließend Maßnahme B in Betracht.'
+      };
+    }
+    /* stabilisierung + kurz */
+    return {
+      kind: 'single',
+      primary: 'A',
+      confidence: 'medium',
+      note: 'Stabilisierungsbedarf bei kürzerer Arbeitslosigkeitsdauer ist möglich, entspricht aber nicht der Standard-Zielgruppe von Maßnahme A (üblicherweise > 12 Monate). Bitte fachliche Einschätzung dokumentieren.'
+    };
+  }
+
+  /* aktivierung */
+  if (a.alDauer === 'kurz') {
+    return {
+      kind: 'single',
+      primary: 'B',
+      confidence: a.ziel !== 'heranfuehrung' ? 'high' : 'medium',
+      note: a.ziel === 'heranfuehrung'
+        ? 'Bei Aktivierungsprofil und Ziel „Heranführung" prüfen Sie bitte, ob nicht doch ein Stabilisierungsbedarf vorliegt — Maßnahme A wäre in diesem Fall die passendere Wahl.'
+        : null
+    };
+  }
+
+  /* aktivierung + lang → comparison */
+  return {
+    kind: 'compare',
+    primary: a.ziel === 'heranfuehrung' ? 'A' : 'B',
+    secondary: a.ziel === 'heranfuehrung' ? 'B' : 'A',
+    note: 'Konstellation mit gemischten Signalen: Das Aktivierungsprofil spricht für Maßnahme B, die Langzeitarbeitslosigkeit für Maßnahme A. Wir zeigen beide Maßnahmen zum Abgleich — die Auswahl liegt in Ihrer fachlichen Verantwortung.'
+  };
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   NAVIGATION
+   ════════════════════════════════════════════════════════════════════════ */
+
+function go(step) {
+  state.history.push(step);
+  state.step = step;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function back() {
+  if (state.history.length > 1) {
+    state.history.pop();
+    state.step = state.history[state.history.length - 1];
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function answer(key, value, nextStep) {
+  state.answers[key] = value;
+  go(nextStep);
+}
+
+function reset() {
+  state.step = 'intro';
+  state.history = ['intro'];
+  state.answers = { rechtskreis:null, profillage:null, alDauer:null, restanspruch:null, ziel:null };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   RENDER
+   ════════════════════════════════════════════════════════════════════════ */
+
+function totalSteps() {
+  /* SGB II: q1, q2a, q3, q4 = 4
+     SGB III: q1, q2b, q4 = 3 */
+  return state.answers.rechtskreis === 'sgb3' ? 3 : 4;
+}
+
+function currentStepIndex() {
+  const map = { intro: 0, q1: 1, q2a: 2, q2b: 2, q3: 3, q4: state.answers.rechtskreis === 'sgb3' ? 3 : 4 };
+  return map[state.step] || 0;
+}
+
+function progressBar() {
+  if (state.step === 'intro' || state.step === 'result') return '';
+  const total = totalSteps();
+  const current = currentStepIndex();
+  let dots = '';
+  for (let i = 1; i <= total; i++) {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    dots += `<div class="progress-dot ${cls}"></div>`;
+  }
+  return `
+    <div class="progress">
+      <div class="progress-dots">${dots}</div>
+      <div class="progress-label">Frage ${current} von ${total}</div>
+    </div>`;
+}
+
+function backButton() {
+  if (state.history.length <= 1 || state.step === 'result') return '';
+  return `<button class="btn-text" onclick="back()">← Zurück</button>`;
+}
+
+/* ─── Step renderers ────────────────────────────────────────────── */
+
+function renderIntro() {
+  return `
+    <div class="step">
+      <div class="eyebrow">Maßnahmen-Assistent für vermittelnde Fachkräfte</div>
+      <h1 class="headline">Welche unserer Coaching-Maßnahmen passt zu Ihrer Klientin oder Ihrem Klienten?</h1>
+      <p class="subhead">In drei bis vier Fragen zu einer fachlich begründeten Empfehlung — abgestimmt auf Rechtskreis, Profillage und Zielsetzung.</p>
+
+      <div class="framework-note">
+        <strong>Vermittlungsvorrang nach § 3a SGB II.</strong> Dieser Assistent berücksichtigt die zum 1. Juli 2026 in Kraft tretende neue Grundsicherung. Eine direkte Vermittlung in Arbeit oder Ausbildung ist vorrangig zu prüfen; die hier vorgeschlagenen Maßnahmen greifen, wenn eine zeitnahe Vermittlung nicht möglich oder nicht sinnvoll ist.
+      </div>
+
+      <div class="actions">
+        <span></span>
+        <button class="btn btn-primary" onclick="go('q1')">Beginnen →</button>
+      </div>
+    </div>`;
+}
+
+function renderQ1() {
+  return `
+    <div class="step">
+      ${progressBar()}
+      <div class="eyebrow">Frage I — Rechtskreis</div>
+      <h2 class="headline">In welchem Rechtskreis wird die Person betreut?</h2>
+
+      <div class="options">
+        <button class="option" onclick="answer('rechtskreis','sgb2','q2a')">
+          <span class="marker">i.</span>
+          <span class="body">
+            <span class="title">SGB II — Grundsicherung</span>
+            <span class="desc">Zuständigkeit Jobcenter, Bezug von Grundsicherungsgeld (vormals Bürgergeld).</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('rechtskreis','sgb3','q2b')">
+          <span class="marker">ii.</span>
+          <span class="body">
+            <span class="title">SGB III — Arbeitslosengeld</span>
+            <span class="desc">Zuständigkeit Agentur für Arbeit, laufender ALG-I-Bezug.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="actions">${backButton()}<span></span></div>
+    </div>`;
+}
+
+function renderQ2a() {
+  return `
+    <div class="step">
+      ${progressBar()}
+      <div class="eyebrow">Frage II — Profillage</div>
+      <h2 class="headline">Welche Profillage haben Sie für die Person hinterlegt?</h2>
+
+      <div class="options">
+        <button class="option" onclick="answer('profillage','stabilisierung','q3')">
+          <span class="marker">i.</span>
+          <span class="body">
+            <span class="title">Stabilisierungs- oder Unterstützungsprofil</span>
+            <span class="desc">Mehrere oder schwerwiegende Vermittlungshemmnisse; Vermittlungsfähigkeit zunächst nicht gegeben.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('profillage','aktivierung','q3')">
+          <span class="marker">ii.</span>
+          <span class="body">
+            <span class="title">Aktivierungs-, Förder- oder Entwicklungsprofil</span>
+            <span class="desc">Konkrete, bearbeitbare Vermittlungshemmnisse; Vermittlungsfähigkeit weitgehend gegeben.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('profillage','markt','q3')">
+          <span class="marker">iii.</span>
+          <span class="body">
+            <span class="title">Marktprofil</span>
+            <span class="desc">Nahezu vermittlungsfähig; keine wesentlichen Vermittlungshemmnisse.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="actions">${backButton()}<span></span></div>
+    </div>`;
+}
+
+function renderQ2b() {
+  return `
+    <div class="step">
+      ${progressBar()}
+      <div class="eyebrow">Frage II — Restanspruchsdauer</div>
+      <h2 class="headline">Wie hoch ist die Restanspruchsdauer auf Arbeitslosengeld?</h2>
+
+      <div class="options">
+        <button class="option" onclick="answer('restanspruch','kurz','q4')">
+          <span class="marker">i.</span>
+          <span class="body">
+            <span class="title">Bis zu 6 Monate</span>
+            <span class="desc">Hoher Vermittlungsdruck — Übergang in die Grundsicherung wird absehbar.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('restanspruch','mittel','q4')">
+          <span class="marker">ii.</span>
+          <span class="body">
+            <span class="title">7 bis 12 Monate</span>
+            <span class="desc">Mittlere Bezugsdauer; Vermittlung weiterhin vorrangig, aber Spielraum vorhanden.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('restanspruch','lang','q4')">
+          <span class="marker">iii.</span>
+          <span class="body">
+            <span class="title">Über 12 Monate</span>
+            <span class="desc">Längerer Restanspruch; Maßnahmenwahl mit längerem Zeithorizont möglich.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="actions">${backButton()}<span></span></div>
+    </div>`;
+}
+
+function renderQ3() {
+  return `
+    <div class="step">
+      ${progressBar()}
+      <div class="eyebrow">Frage III — Dauer der Arbeitslosigkeit</div>
+      <h2 class="headline">Wie lange ist die Person durchgehend arbeitslos gemeldet?</h2>
+
+      <div class="options">
+        <button class="option" onclick="answer('alDauer','lang','q4')">
+          <span class="marker">i.</span>
+          <span class="body">
+            <span class="title">Über 12 Monate</span>
+            <span class="desc">Langzeitarbeitslosigkeit im Sinne des § 18 SGB III.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('alDauer','kurz','q4')">
+          <span class="marker">ii.</span>
+          <span class="body">
+            <span class="title">Bis zu 12 Monate</span>
+            <span class="desc">Noch keine Langzeitarbeitslosigkeit erreicht.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="actions">${backButton()}<span></span></div>
+    </div>`;
+}
+
+function renderQ4() {
+  return `
+    <div class="step">
+      ${progressBar()}
+      <div class="eyebrow">Frage ${state.answers.rechtskreis === 'sgb3' ? 'III' : 'IV'} — Hauptzielsetzung</div>
+      <h2 class="headline">Was ist das vorrangige Ziel der Maßnahmenzuweisung?</h2>
+
+      <div class="options">
+        <button class="option" onclick="answer('ziel','heranfuehrung','result')">
+          <span class="marker">i.</span>
+          <span class="body">
+            <span class="title">Heranführung an den Arbeitsmarkt</span>
+            <span class="desc">Wiederherstellung der Vermittlungsfähigkeit als Voraussetzung weiterer Schritte.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('ziel','aktivierung','result')">
+          <span class="marker">ii.</span>
+          <span class="body">
+            <span class="title">Aktivierung</span>
+            <span class="desc">Konkrete Vermittlungshemmnisse bearbeiten, Bewerbungsfähigkeit aufbauen.</span>
+          </span>
+        </button>
+        <button class="option" onclick="answer('ziel','vermittlung','result')">
+          <span class="marker">iii.</span>
+          <span class="body">
+            <span class="title">Vermittlung</span>
+            <span class="desc">Aufnahme einer sozialversicherungspflichtigen Beschäftigung.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="actions">${backButton()}<span></span></div>
+    </div>`;
+}
+
+/* ─── Result renderer ────────────────────────────────────────────── */
+
+function profileLine(a) {
+  const parts = [];
+  if (a.rechtskreis === 'sgb2') {
+    parts.push('Grundsicherung (SGB II)');
+    const profMap = {
+      stabilisierung: 'Profillage Stabilisierung/Unterstützung',
+      aktivierung:    'Profillage Aktivierung/Förderung/Entwicklung',
+      markt:          'Marktprofil'
+    };
+    if (a.profillage) parts.push(profMap[a.profillage]);
+    if (a.alDauer === 'lang') parts.push('über 12 Monate arbeitslos');
+    else if (a.alDauer === 'kurz') parts.push('bis 12 Monate arbeitslos');
+  } else {
+    parts.push('Arbeitslosengeld (SGB III)');
+    const restMap = {
+      kurz:   'Restanspruch ≤ 6 Monate',
+      mittel: 'Restanspruch 7–12 Monate',
+      lang:   'Restanspruch > 12 Monate'
+    };
+    if (a.restanspruch) parts.push(restMap[a.restanspruch]);
+  }
+  const zielMap = {
+    heranfuehrung: 'Ziel: Heranführung',
+    aktivierung:   'Ziel: Aktivierung',
+    vermittlung:   'Ziel: Vermittlung'
+  };
+  if (a.ziel) parts.push(zielMap[a.ziel]);
+  return parts.join(' · ');
+}
+
+function measureCard(code, role, ribbon = null) {
+  const m = measures[code];
+  const cls = role === 'primary' ? 'primary' : 'secondary';
+  const ribbonHtml = ribbon ? `<div class="ribbon">${ribbon}</div>` : '';
+  const eyebrowText = role === 'primary' ? 'Empfohlene Maßnahme' : 'Alternative zur Abwägung';
+
+  return `
+    <div class="recommendation ${cls}">
+      ${ribbonHtml}
+      <div class="recommendation-eyebrow">${eyebrowText}</div>
+      <div class="measure-name">${m.name}</div>
+      <div class="measure-subtitle">${m.subtitle}</div>
+
+      <div class="measure-meta">
+        <span>Maßnahmenummer ${m.nummer}</span>
+        <span>${m.rechtsgrundlage}</span>
+        <span>${m.dauer}</span>
+        <span>${m.format}</span>
+      </div>
+
+      <div class="measure-section">
+        <div class="label">Zielgruppe</div>
+        <div class="content">${m.zielgruppe}</div>
+      </div>
+
+      <div class="measure-section">
+        <div class="label">Inhalte</div>
+        <ul>${m.inhalte.map(i => `<li>${i}</li>`).join('')}</ul>
+      </div>
+
+      <div class="measure-section">
+        <div class="label">Maßnahmeziel</div>
+        <div class="content">${m.ziel}</div>
+      </div>
+
+      ${m.vermittlungsvorrang ? `<div class="vermittlungsvorrang-tag"><strong>§ 3a SGB II.</strong> ${m.vermittlungsvorrang}</div>` : ''}
+    </div>`;
+}
+
+function renderResult() {
+  const a = state.answers;
+  const r = recommend(a);
+
+  let body = '';
+
+  if (r.kind === 'no-fit') {
+    body = `
+      <div class="no-fit">
+        <h3>Keine eindeutige Empfehlung möglich</h3>
+        <p>${r.reason}</p>
+        <p>Wir empfehlen die direkte Rücksprache mit unserem Maßnahmen-Team — wir prüfen den Einzelfall und finden gemeinsam mit Ihnen die passende Lösung.</p>
+      </div>`;
+  } else if (r.kind === 'single') {
+    body = measureCard(r.primary, 'primary', r.confidence === 'high' ? 'Klare Empfehlung' : 'Empfehlung mit Vorbehalt');
+    if (r.note) {
+      body += `<div class="recommendation-note"><strong>Hinweis:</strong> ${r.note}</div>`;
+    }
+  } else if (r.kind === 'compare') {
+    body = `
+      <div class="recommendation-note">
+        <strong>Vergleichsdarstellung:</strong> ${r.note}
+      </div>
+      <div class="compare-grid">
+        ${measureCard(r.primary, 'primary', 'Eher empfohlen')}
+        ${measureCard(r.secondary, 'secondary', 'Zweite Option')}
+      </div>`;
+  }
+
+  return `
+    <div class="step">
+      <div class="eyebrow">Empfehlung</div>
+      <h2 class="headline">Ihre Auswahl im Profil</h2>
+
+      <div class="result-profile">
+        <strong>${profileLine(a)}</strong>
+      </div>
+
+      ${body}
+
+      <div class="disclaimer">
+        <strong>Orientierungshilfe.</strong> Diese Empfehlung ersetzt keine fachliche Einschätzung der vermittelnden Fachkraft. Die formale Maßnahmenbeschreibung mit AZAV-Zulassung erhalten Sie auf Anforderung.
+      </div>
+
+      <div class="result-actions">
+        <a class="btn btn-primary" href="mailto:traegerservice@wioh.example?subject=Anforderung%20Ma%C3%9Fnahmenbeschreibung">Maßnahmenbeschreibung anfordern</a>
+        <button class="btn btn-secondary" onclick="reset()">Neue Empfehlung starten</button>
+      </div>
+    </div>`;
+}
+
+/* ─── Main render dispatcher ────────────────────────────────────── */
+
+function render() {
+  const root = document.getElementById('wizard');
+  let html = '';
+  switch (state.step) {
+    case 'intro':  html = renderIntro();  break;
+    case 'q1':     html = renderQ1();     break;
+    case 'q2a':    html = renderQ2a();    break;
+    case 'q2b':    html = renderQ2b();    break;
+    case 'q3':     html = renderQ3();     break;
+    case 'q4':     html = renderQ4();     break;
+    case 'result': html = renderResult(); break;
+    default:       html = renderIntro();
+  }
+  root.innerHTML = html;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════════════════════ */
+
+document.addEventListener('DOMContentLoaded', render);
+</script>
+
+</body>
+</html>
